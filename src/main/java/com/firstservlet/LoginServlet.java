@@ -18,6 +18,7 @@ Extend the Servlet to accept a valid Password
 @WebServlet(
         description = "Login Servlet Testing",
         urlPatterns = {"/LoginServlet"},
+        loadOnStartup = 1,      // run init() when Tomcat starts
         initParams = {
                 @WebInitParam(name = "user", value = "Narayan"),
                 @WebInitParam(name = "password", value = "BridgeLabz@1")
@@ -26,11 +27,17 @@ Extend the Servlet to accept a valid Password
 public class LoginServlet extends HttpServlet {
 
     // One capital, then at least 2 more letters = minimum 3
-    private static final String NAME_REGEX = "^[A-Z][a-zA-Z]{2,}$";
+    static final String NAME_REGEX = "^[A-Z][a-zA-Z]{2,}$";
 
     // Upper case, number, exactly 1 special character, minimum 8 characters
-    private static final String PASSWORD_REGEX =
+    static final String PASSWORD_REGEX =
             "^(?=.*[A-Z])(?=.*[0-9])(?=[a-zA-Z0-9]*[^a-zA-Z0-9\\s][a-zA-Z0-9]*$).{8,}$";
+
+    // Adds the predefined user from @WebInitParam
+    @Override
+    public void init() {
+        UserStore.register(getInitParameter("user"), getInitParameter("password"));
+    }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -50,11 +57,8 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        // Predefined values from @WebInitParam
-        String userID = getServletConfig().getInitParameter("user");
-        String password = getServletConfig().getInitParameter("password");
-
-        if (userID.equals(user) && password.equals(pwd)) {
+        // Works for the predefined user and for registered users
+        if (UserStore.isValid(user, pwd)) {
             request.setAttribute("user", user);      // pass data to the JSP
             request.getRequestDispatcher("LoginSuccess.jsp").forward(request, response);
         } else {
