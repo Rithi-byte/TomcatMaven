@@ -9,7 +9,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /*
-Create a simple Login with predefined user
+Extend the Servlet to accept a valid Name
+- Name starts with Cap and has minimum 3 characters
 */
 @WebServlet(
         description = "Login Servlet Testing",
@@ -21,12 +22,20 @@ Create a simple Login with predefined user
 )
 public class LoginServlet extends HttpServlet {
 
+    // One capital, then at least 2 more letters = minimum 3
+    private static final String NAME_REGEX = "^[A-Z][a-zA-Z]{2,}$";
+
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         // "user" and "pwd" match the name values in login.html
         String user = request.getParameter("user");
         String pwd = request.getParameter("pwd");
+
+        if (user == null || !user.matches(NAME_REGEX)) {
+            showError("Name must start with a capital and have at least 3 letters.", request, response);
+            return;      // stop here, don't check the login
+        }
 
         // Predefined values from @WebInitParam
         String userID = getServletConfig().getInitParameter("user");
