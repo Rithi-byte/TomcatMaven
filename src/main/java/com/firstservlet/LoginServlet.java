@@ -9,21 +9,28 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /*
-Extend the Servlet to accept a valid Name
-- Name starts with Cap and has minimum 3 characters
+Extend the Servlet to accept a valid Password
+- Rule1: minimum 8 characters
+- Rule2: should have at least 1 upper case
+- Rule3: should have at least 1 numeric number in the password
+- Rule4: has exactly 1 special character
 */
 @WebServlet(
         description = "Login Servlet Testing",
         urlPatterns = {"/LoginServlet"},
         initParams = {
                 @WebInitParam(name = "user", value = "Narayan"),
-                @WebInitParam(name = "password", value = "BridgeLabz")
+                @WebInitParam(name = "password", value = "BridgeLabz@1")
         }
 )
 public class LoginServlet extends HttpServlet {
 
     // One capital, then at least 2 more letters = minimum 3
     private static final String NAME_REGEX = "^[A-Z][a-zA-Z]{2,}$";
+
+    // Upper case, number, exactly 1 special character, minimum 8 characters
+    private static final String PASSWORD_REGEX =
+            "^(?=.*[A-Z])(?=.*[0-9])(?=[a-zA-Z0-9]*[^a-zA-Z0-9\\s][a-zA-Z0-9]*$).{8,}$";
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -35,6 +42,12 @@ public class LoginServlet extends HttpServlet {
         if (user == null || !user.matches(NAME_REGEX)) {
             showError("Name must start with a capital and have at least 3 letters.", request, response);
             return;      // stop here, don't check the login
+        }
+
+        if (pwd == null || !pwd.matches(PASSWORD_REGEX)) {
+            showError("Password needs 8+ characters, 1 upper case, 1 number and exactly 1 special character.",
+                    request, response);
+            return;
         }
 
         // Predefined values from @WebInitParam
